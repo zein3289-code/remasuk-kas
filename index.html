@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kas Karang Taruna REMASUK</title>
+  <meta name="description" content="Aplikasi pencatatan keuangan Karang Taruna REMASUK" />
+  <meta name="theme-color" content="#0F766E" />
+
+  <!-- PWA & iOS Safari Home Screen -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Kas REMASUK" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+
+  <!-- Google Font: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Toast / Banner Sukses & Error Global -->
+    <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+    <!-- LAYAR 1: HALAMAN UTAMA -->
+    <section id="screen-home" class="screen active" aria-label="Halaman Utama">
+      <header class="home-header">
+        <h1 class="brand-title">Kas Karang Taruna</h1>
+      </header>
+
+      <main class="screen-body">
+        <!-- Kartu Total Saldo Kas (Publik, Tidak Disensor) -->
+        <div class="total-card">
+          <div class="total-card-accent" aria-hidden="true"></div>
+          <div class="total-card-content">
+            <div class="total-card-label-row">
+              <span class="total-wallet-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+                  <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+                </svg>
+              </span>
+              <span>Total Saldo Kas</span>
+            </div>
+            <div id="home-total-amount" class="total-card-amount">Memuat...</div>
+            <p id="home-total-note" class="total-card-note"></p>
+          </div>
+        </div>
+
+        <div id="home-error-box" class="alert-error hidden"></div>
+
+        <!-- Pilih Menu Sie (Uang Masuk) -->
+        <div class="section-heading">
+          <h2>Pilih Menu Sie</h2>
+          <p>Ketuk menu untuk membuka dengan PIN</p>
+        </div>
+
+        <div id="home-sie-grid" class="sie-grid"></div>
+
+        <!-- Menu Terpisah: Pengeluaran (Bendahara) -->
+        <div class="section-heading section-heading-bendahara">
+          <h2>Menu Bendahara</h2>
+          <p>Khusus pencatatan uang keluar dengan PIN Bendahara</p>
+        </div>
+
+        <button id="btn-open-bendahara" class="bendahara-entry-card" type="button">
+          <span class="bendahara-entry-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="M9 12h6" />
+            </svg>
+          </span>
+          <span class="bendahara-entry-text">
+            <span class="bendahara-entry-title">Pengeluaran (Bendahara)</span>
+            <span class="bendahara-entry-sub">Catat uang keluar dari kas Sie</span>
+          </span>
+          <span class="lock-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </span>
+        </button>
+      </main>
+    </section>
+
+    <!-- LAYAR 2 & 5: MASUKKAN PIN (SIE ATAU BENDAHARA) -->
+    <section id="screen-pin" class="screen" aria-label="Masukkan PIN">
+      <header class="topbar">
+        <button id="btn-pin-back" class="back-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+          <span>Kembali</span>
+        </button>
+        <h1 id="pin-topbar-title" class="topbar-title">Masukkan PIN</h1>
+        <span class="topbar-spacer" aria-hidden="true"></span>
+      </header>
+
+      <main class="pin-body">
+        <div class="pin-info">
+          <div id="pin-avatar" class="pin-avatar" aria-hidden="true"></div>
+          <h2 id="pin-target-title" class="pin-target-title">Sie Olahraga</h2>
+          <p id="pin-target-subtitle" class="pin-target-subtitle">Masukkan 4 digit PIN penanggung jawab</p>
+
+          <div id="pin-dots" class="pin-dots" aria-label="Indikator 4 digit PIN">
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+          </div>
+
+          <div id="pin-status-slot" class="pin-status-slot">
+            <div id="pin-error-pill" class="pin-error-pill hidden" role="alert"></div>
+            <div id="pin-loading" class="pin-loading hidden">Memeriksa PIN...</div>
+          </div>
+        </div>
+
+        <div id="pin-keypad" class="pin-keypad" aria-label="Tombol angka PIN">
+          <button class="keypad-btn" type="button" data-digit="1">1</button>
+          <button class="keypad-btn" type="button" data-digit="2">2</button>
+          <button class="keypad-btn" type="button" data-digit="3">3</button>
+          <button class="keypad-btn" type="button" data-digit="4">4</button>
+          <button class="keypad-btn" type="button" data-digit="5">5</button>
+          <button class="keypad-btn" type="button" data-digit="6">6</button>
+          <button class="keypad-btn" type="button" data-digit="7">7</button>
+          <button class="keypad-btn" type="button" data-digit="8">8</button>
+          <button class="keypad-btn" type="button" data-digit="9">9</button>
+          <div class="keypad-spacer" aria-hidden="true"></div>
+          <button class="keypad-btn" type="button" data-digit="0">0</button>
+          <button id="btn-pin-backspace" class="keypad-btn keypad-btn-erase" type="button" aria-label="Hapus digit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
+              <line x1="18" y1="9" x2="12" y2="15" />
+              <line x1="12" y1="9" x2="18" y2="15" />
+            </svg>
+            <span>Hapus</span>
+          </button>
+        </div>
+      </main>
+    </section>
+
+    <!-- LAYAR 3: MENU SIE (HANYA UANG MASUK) -->
+    <section id="screen-sie" class="screen" aria-label="Menu Sie">
+      <header class="topbar">
+        <button id="btn-sie-home" class="back-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+          <span>Halaman Utama</span>
+        </button>
+        <h1 id="sie-topbar-title" class="topbar-title">Sie</h1>
+        <button id="btn-sie-refresh" class="icon-btn icon-btn-sm" type="button" aria-label="Muat ulang data Sie">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+            <path d="M16 16h5v5" />
+          </svg>
+        </button>
+      </header>
+
+      <main class="screen-body">
+        <div id="sie-banner" class="inline-success-banner hidden" role="status"></div>
+
+        <!-- Kartu Saldo Kas Sie (Tampil Asli Setelah PIN Benar) -->
+        <div class="sie-balance-card">
+          <div class="sie-balance-header">
+            <span id="sie-balance-icon" class="sie-icon-circle sm" aria-hidden="true"></span>
+            <span id="sie-balance-label">Saldo Kas Sie</span>
+          </div>
+          <div id="sie-balance-amount" class="sie-balance-amount">Memuat...</div>
+          <p id="sie-balance-note" class="sie-balance-note"></p>
+        </div>
+
+        <!-- v2: Hanya Tombol + Uang Masuk (Tanpa Uang Keluar) -->
+        <button id="btn-open-income-form" class="btn-primary-income" type="button">
+          <span class="btn-plus-icon" aria-hidden="true">+</span>
+          <span>Uang Masuk</span>
+        </button>
+
+        <div id="sie-error-box" class="alert-error hidden"></div>
+
+        <div class="section-heading section-heading-tx">
+          <h2>Transaksi Terakhir</h2>
+        </div>
+
+        <div id="sie-tx-container"></div>
+      </main>
+    </section>
+
+    <!-- LAYAR 6 (BARU v2): PILIH SIE UNTUK PENGELUARAN BENDAHARA -->
+    <section id="screen-bendahara-sie" class="screen" aria-label="Pilih Sie Pengeluaran Bendahara">
+      <header class="topbar">
+        <button id="btn-bendahara-home" class="back-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+          <span>Halaman Utama</span>
+        </button>
+        <h1 class="topbar-title">Pengeluaran (Bendahara)</h1>
+        <span class="topbar-spacer" aria-hidden="true"></span>
+      </header>
+
+      <main class="screen-body">
+        <div id="bendahara-banner" class="inline-success-banner hidden" role="status"></div>
+
+        <div class="bendahara-info-card">
+          <div class="bendahara-info-badge">Mode Bendahara Aktif</div>
+          <h2>Pilih Sie Sumber Dana</h2>
+          <p>Pilih salah satu Sie di bawah untuk mencatat pengeluaran kas.</p>
+        </div>
+
+        <div id="bendahara-last-result" class="bendahara-last-card hidden"></div>
+
+        <div id="bendahara-sie-grid" class="sie-grid"></div>
+      </main>
+    </section>
+
+    <!-- LAYAR 4 & 7: FORM TRANSAKSI (UANG MASUK SIE / UANG KELUAR BENDAHARA) -->
+    <section id="screen-form" class="screen" aria-label="Form Catat Transaksi">
+      <header class="topbar">
+        <button id="btn-form-cancel" class="back-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+          <span>Batal</span>
+        </button>
+        <h1 id="form-topbar-title" class="topbar-title">Catat Uang Masuk</h1>
+        <span class="topbar-spacer" aria-hidden="true"></span>
+      </header>
+
+      <main class="screen-body">
+        <div id="form-context-card" class="form-context-card">
+          <div class="form-context-left">
+            <span id="form-sie-icon" class="sie-icon-circle sm" aria-hidden="true"></span>
+            <span id="form-sie-name" class="form-sie-name">Sie Olahraga</span>
+          </div>
+          <span id="form-type-badge" class="type-badge income">+ Uang Masuk</span>
+        </div>
+
+        <form id="tx-form" class="tx-form" novalidate>
+          <div class="field-group">
+            <label for="input-jumlah" class="field-label">Jumlah Uang</label>
+            <div class="amount-input-wrap">
+              <span class="amount-prefix" aria-hidden="true">Rp</span>
+              <input
+                id="input-jumlah"
+                class="field-input-bare field-input-amount"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="0"
+                required
+              />
+            </div>
+            <p class="field-hint">Maksimal Rp1.000.000.000 per transaksi</p>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="input-keterangan" class="field-label">Keterangan</label>
+              <span id="keterangan-count" class="char-count">0/200</span>
+            </div>
+            <input
+              id="input-keterangan"
+              class="field-input"
+              type="text"
+              maxlength="200"
+              autocomplete="off"
+              placeholder="Contoh: Iuran rutin anggota"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="input-tanggal" class="field-label">Tanggal</label>
+            <div class="date-input-wrap">
+              <span id="tanggal-display" class="date-display-text"></span>
+              <span class="date-calendar-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+              </span>
+              <input
+                id="input-tanggal"
+                class="date-native-overlay"
+                type="date"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="input-pj" class="field-label">Nama Penanggung Jawab</label>
+              <span id="pj-count" class="char-count">0/50</span>
+            </div>
+            <input
+              id="input-pj"
+              class="field-input"
+              type="text"
+              maxlength="50"
+              autocomplete="name"
+              placeholder="Contoh: Budi Santoso"
+            />
+            <p id="pj-hint" class="field-hint hidden">Boleh dikosongkan, otomatis diisi "Bendahara".</p>
+          </div>
+
+          <div id="form-error-box" class="alert-error hidden" role="alert"></div>
+
+          <button id="btn-submit-tx" class="btn-submit income" type="submit">
+            Simpan Uang Masuk
+          </button>
+        </form>
+      </main>
+    </section>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
