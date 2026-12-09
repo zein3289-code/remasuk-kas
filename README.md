@@ -1,4 +1,4 @@
-# Kas Karang Taruna REMASUK (PWA v2)
+# KAS REMASUK (PWA v2)
 
 Aplikasi web mobile-first (PWA) untuk pencatatan kas Karang Taruna REMASUK yang terhubung ke Google Apps Script API v2.
 

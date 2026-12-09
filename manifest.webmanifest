@@ -1,6 +1,6 @@
 {
-  "name": "Kas Karang Taruna REMASUK",
-  "short_name": "Kas REMASUK",
+  "name": "KAS REMASUK",
+  "short_name": "KAS REMASUK",
   "description": "Aplikasi pencatatan kas Karang Taruna REMASUK",
   "start_url": "./index.html",
   "scope": "./",
