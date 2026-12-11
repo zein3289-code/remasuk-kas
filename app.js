@@ -100,7 +100,8 @@ const screens = {
   pin: document.getElementById('screen-pin'),
   sie: document.getElementById('screen-sie'),
   bendaharaSie: document.getElementById('screen-bendahara-sie'),
-  form: document.getElementById('screen-form')
+  form: document.getElementById('screen-form'),
+  mutasi: document.getElementById('screen-mutasi')
 };
 
 const el = {
@@ -110,6 +111,7 @@ const el = {
   homeErrorBox: document.getElementById('home-error-box'),
   homeSieGrid: document.getElementById('home-sie-grid'),
   btnOpenBendahara: document.getElementById('btn-open-bendahara'),
+  btnOpenMutasi: document.getElementById('btn-open-mutasi'),
 
   btnPinBack: document.getElementById('btn-pin-back'),
   pinTopbarTitle: document.getElementById('pin-topbar-title'),
@@ -139,6 +141,10 @@ const el = {
   bendaharaBanner: document.getElementById('bendahara-banner'),
   bendaharaLastResult: document.getElementById('bendahara-last-result'),
   bendaharaSieGrid: document.getElementById('bendahara-sie-grid'),
+  btnMutasiHome: document.getElementById('btn-mutasi-home'),
+  btnMutasiRefresh: document.getElementById('btn-mutasi-refresh'),
+  mutasiErrorBox: document.getElementById('mutasi-error-box'),
+  mutasiTxContainer: document.getElementById('mutasi-tx-container'),
 
   btnFormCancel: document.getElementById('btn-form-cancel'),
   formTopbarTitle: document.getElementById('form-topbar-title'),
@@ -587,6 +593,91 @@ function renderTransactions(list) {
     .join('')}</div>`;
 }
 
+// Screen 8: Mutasi Gabungan (Publik, tanpa PIN)
+function openMutasiScreen() {
+  el.mutasiErrorBox.classList.add('hidden');
+  el.mutasiTxContainer.innerHTML = '';
+  showScreen('screen-mutasi');
+  loadMutasi();
+}
+
+async function loadMutasi() {
+  el.btnMutasiRefresh.classList.add('spinning');
+  el.mutasiErrorBox.classList.add('hidden');
+
+  try {
+    const res = await apiGet({ aksi: 'mutasi', batas: '20' });
+
+    if (!res || !res.sukses) {
+      el.mutasiErrorBox.textContent =
+        (res && res.pesan) || 'Gagal memuat mutasi.';
+      el.mutasiErrorBox.classList.remove('hidden');
+      return;
+    }
+
+    renderMutasiTransactions((res.data && res.data.transaksi) || []);
+  } catch (err) {
+    el.mutasiErrorBox.textContent =
+      'Tidak dapat memuat mutasi. Periksa koneksi internet Anda.';
+    el.mutasiErrorBox.classList.remove('hidden');
+  } finally {
+    el.btnMutasiRefresh.classList.remove('spinning');
+  }
+}
+
+function renderMutasiTransactions(list) {
+  if (!Array.isArray(list) || list.length === 0) {
+    el.mutasiTxContainer.innerHTML = `
+      <div class="tx-empty-card">
+        <div class="tx-empty-icon" aria-hidden="true">${RECEIPT_EMPTY_SVG}</div>
+        <h3>Belum ada transaksi</h3>
+        <p>Belum ada pemasukan atau pengeluaran yang tercatat.</p>
+      </div>
+    `;
+
+    return;
+  }
+
+  el.mutasiTxContainer.innerHTML = `<div class="tx-list">${list
+    .map((tx) => {
+      const pemasukan = Number(tx.pemasukan) || 0;
+      const pengeluaran = Number(tx.pengeluaran) || 0;
+
+      const isExpense =
+        pengeluaran > 0 || String(tx.jenis || '').toLowerCase() === 'keluar';
+
+      const nominal = isExpense ? pengeluaran : pemasukan;
+      const sign = isExpense ? '-' : '+';
+      const amountClass = isExpense ? 'expense' : 'income';
+
+      const idBadge =
+        tx.kunci !== undefined && tx.kunci !== null && String(tx.kunci).trim() !== ''
+          ? `<span class="tx-id-badge">${escapeHtml(tx.kunci)}</span>`
+          : '';
+
+      return `
+        <article class="tx-item">
+          <div class="tx-item-left">
+            <div class="tx-item-desc">${escapeHtml(tx.keterangan || '-')}</div>
+            <div class="tx-item-meta">
+              ${idBadge}
+              <span>Sie ${escapeHtml(tx.sie || '-')}</span>
+              <span>•</span>
+              <span>${escapeHtml(formatDateShortID(tx.tanggal))}</span>
+              <span>•</span>
+              <span>PJ: ${escapeHtml(tx.penanggung_jawab || '-')}</span>
+            </div>
+          </div>
+          <div class="tx-item-right">
+            <span class="tx-status-pill ${amountClass}">${isExpense ? 'Keluar' : 'Masuk'}</span>
+            <div class="tx-item-amount ${amountClass}">${sign}${formatRupiah(nominal)}</div>
+          </div>
+        </article>
+      `;
+    })
+    .join('')}</div>`;
+}
+
 // Screen 4 & 7: Form Catat Uang Masuk / Uang Keluar (Bendahara)
 function openTransactionForm(mode, sieName) {
   state.formMode = mode; // 'masuk' or 'keluar_bendahara'
@@ -780,6 +871,10 @@ function bindEvents() {
     openPinScreen('bendahara');
   });
 
+  el.btnOpenMutasi.addEventListener('click', () => {
+    openMutasiScreen();
+  });
+
   el.btnPinBack.addEventListener('click', goHome);
 
   el.pinKeypad.addEventListener('click', (e) => {
@@ -813,6 +908,8 @@ function bindEvents() {
   });
 
   el.btnBendaharaHome.addEventListener('click', goHome);
+  el.btnMutasiHome.addEventListener('click', goHome);
+  el.btnMutasiRefresh.addEventListener('click', loadMutasi);
   el.bendaharaSieGrid.addEventListener('click', (e) => {
     const card = e.target.closest('[data-bendahara-sie]');
     if (!card) return;

@@ -86,6 +86,54 @@
             </svg>
           </span>
         </button>
+
+        <!-- Riwayat: Mutasi Gabungan (Publik, Tanpa PIN) -->
+        <div class="section-heading">
+          <h2>Riwayat Kas</h2>
+          <p>Terbuka untuk semua orang, tanpa PIN</p>
+        </div>
+
+        <button id="btn-open-mutasi" class="bendahara-entry-card" type="button">
+          <span class="bendahara-entry-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
+          </span>
+          <span class="bendahara-entry-text">
+            <span class="bendahara-entry-title">Mutasi</span>
+            <span class="bendahara-entry-sub">Lihat semua pemasukan &amp; pengeluaran</span>
+          </span>
+        </button>
+      </main>
+    </section>
+
+    <!-- LAYAR 8 (BARU v4): MUTASI GABUNGAN (PUBLIK, TANPA PIN) -->
+    <section id="screen-mutasi" class="screen" aria-label="Mutasi">
+      <header class="topbar">
+        <button id="btn-mutasi-home" class="back-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+          <span>Halaman Utama</span>
+        </button>
+        <h1 class="topbar-title">Mutasi</h1>
+        <button id="btn-mutasi-refresh" class="icon-btn icon-btn-sm" type="button" aria-label="Muat ulang mutasi">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+            <path d="M16 16h5v5" />
+          </svg>
+        </button>
+      </header>
+
+      <main class="screen-body">
+        <div class="section-heading section-heading-tx">
+          <h2>Riwayat Pemasukan &amp; Pengeluaran</h2>
+          <p>Semua transaksi dari 8 Sie, terbaru dulu. Bisa dibuka semua orang, tanpa PIN.</p>
+        </div>
+
+        <div id="mutasi-error-box" class="alert-error hidden"></div>
+
+        <div id="mutasi-tx-container"></div>
       </main>
     </section>
 
@@ -212,7 +260,7 @@
 
         <div class="bendahara-info-card">
           <div class="bendahara-info-badge">Mode Bendahara Aktif</div>
-          <h2>Pilih Sie Sumber Dana</h2>
+          <h2>Pilih Sie Penerima Dana</h2>
           <p>Pilih salah satu Sie di bawah untuk mencatat pengeluaran kas.</p>
         </div>
 
